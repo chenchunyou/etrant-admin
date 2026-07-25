@@ -20,7 +20,7 @@ async fn main() -> Result<()> {
     // 初始化日志
     tracing_subscriber::fmt()
         .with_level(true)
-        .with_max_level(tracing::Level::ERROR)
+        .with_max_level(tracing::Level::INFO)
         .init();
 
     let mut opt = ConnectOptions::new("mysql://root:ccy19970407@localhost/uqubang_admin");
@@ -29,7 +29,8 @@ async fn main() -> Result<()> {
         .connect_timeout(Duration::from_secs(3))
         .acquire_timeout(Duration::from_secs(3))
         .idle_timeout(Duration::from_secs(30))
-        .max_lifetime(Duration::from_secs(300));
+        .max_lifetime(Duration::from_secs(300))
+        .sqlx_logging(false);
 
     let db = Database::connect(opt).await?;
 
@@ -45,6 +46,7 @@ async fn main() -> Result<()> {
 
     // run our app with hyper, listening globally on port 3000
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await?;
+    tracing::info!("服务启动：0.0.0.0:3000");
     axum::serve(listener, app).await?;
 
     Ok(())
