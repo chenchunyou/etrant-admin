@@ -6,14 +6,14 @@ use sea_orm::{ConnectOptions, Database};
 use crate::app::AppState;
 
 pub mod app;
-pub mod result;
 pub mod error;
+pub mod result;
 
 pub mod entity;
-pub mod view;
+pub mod handler;
 pub mod route;
 pub mod service;
-pub mod handler;
+pub mod view;
 
 #[tokio::main]
 async fn main() -> Result<()> {

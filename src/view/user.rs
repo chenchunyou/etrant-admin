@@ -1,5 +1,5 @@
 use sea_orm::sqlx::types::chrono::{self, FixedOffset};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 // 用户列表项
 #[derive(Serialize)]
@@ -25,4 +25,12 @@ impl From<crate::entity::user::Model> for UserListItem {
             updated_at: model.updated_at,
         }
     }
+}
+
+// 创建用户参数
+#[derive(Deserialize)]
+pub struct UserCreateParam {
+    pub username: String,
+    pub name: String,
+    pub password: String,
 }

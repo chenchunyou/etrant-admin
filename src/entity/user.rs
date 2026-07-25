@@ -1,4 +1,7 @@
-use sea_orm::{entity::prelude::*, sqlx::types::chrono::{self, FixedOffset}};
+use sea_orm::{
+    entity::prelude::*,
+    sqlx::types::chrono::{self, FixedOffset},
+};
 
 #[sea_orm::model]
 #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel)]
@@ -8,6 +11,7 @@ pub struct Model {
     #[sea_orm(primary_key)]
     pub id: u64,
     // 用户名
+    #[sea_orm(unique)]
     pub username: String,
     // 名称
     pub name: String,

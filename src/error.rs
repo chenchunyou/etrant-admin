@@ -1,6 +1,6 @@
+use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use axum::Json;
 use serde_json::json;
 
 /// 统一错误类型
@@ -49,9 +49,17 @@ impl IntoResponse for AppError {
             }
             AppError::Internal(e) => {
                 tracing::error!(error = ?e, "internal error");
-                (StatusCode::INTERNAL_SERVER_ERROR, 500, "服务器内部错误".into())
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    500,
+                    "服务器内部错误".into(),
+                )
             }
         };
-        (status, Json(json!({ "code": code, "message": msg, "data": null }))).into_response()
+        (
+            status,
+            Json(json!({ "code": code, "message": msg, "data": null })),
+        )
+            .into_response()
     }
 }
