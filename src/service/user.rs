@@ -1,12 +1,11 @@
-use anyhow::Ok;
 use sea_orm::{DatabaseConnection, EntityTrait, PaginatorTrait, QuerySelect};
 
-use crate::entity::user;
+use crate::{entity::user, error::AppResult};
 
 ///
 /// 列表
 /// 
-pub async fn list(db: &DatabaseConnection, query: &crate::view::common::PageQuery) -> anyhow::Result<crate::view::common::PageResult<crate::view::user::UserListItem>> {
+pub async fn list(db: &DatabaseConnection, query: &crate::view::common::PageQuery) -> AppResult<crate::view::common::PageResult<crate::view::user::UserListItem>> {
     let list = user::Entity::find()
             .offset(query.offset())
             .limit(query.limit())
