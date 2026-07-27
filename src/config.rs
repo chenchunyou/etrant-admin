@@ -1,0 +1,63 @@
+use std::time::Duration;
+
+use anyhow::{Context, Result};
+
+/// 应用配置，统一从环境变量读取
+#[derive(Debug, Clone)]
+pub struct Config {
+    pub server: ServerConfig,
+    pub db: DbConfig,
+}
+
+#[derive(Debug, Clone)]
+pub struct ServerConfig {
+    pub host: String,
+    pub port: u16,
+}
+
+#[derive(Debug, Clone)]
+pub struct DbConfig {
+    pub url: String,
+    pub max_connections: u32,
+    pub min_connections: u32,
+    pub connect_timeout: Duration,
+    pub acquire_timeout: Duration,
+    pub idle_timeout: Duration,
+    pub max_lifetime: Duration,
+}
+
+impl Config {
+    /// 从环境变量构建配置，缺失项使用默认值；`DATABASE_URL` 为必填
+    pub fn from_env() -> Result<Self> {
+        let url = std::env::var("DATABASE_URL").context("缺少环境变量 DATABASE_URL")?;
+
+        Ok(Self {
+            server: ServerConfig {
+                host: env_or("SERVER_HOST", "0.0.0.0"),
+                port: env_parse_or("SERVER_PORT", 3000),
+            },
+            db: DbConfig {
+                url,
+                max_connections: env_parse_or("DB_MAX_CONNECTIONS", 10),
+                min_connections: env_parse_or("DB_MIN_CONNECTIONS", 5),
+                connect_timeout: Duration::from_secs(env_parse_or("DB_CONNECT_TIMEOUT_SECS", 3)),
+                acquire_timeout: Duration::from_secs(env_parse_or("DB_ACQUIRE_TIMEOUT_SECS", 3)),
+                idle_timeout: Duration::from_secs(env_parse_or("DB_IDLE_TIMEOUT_SECS", 30)),
+                max_lifetime: Duration::from_secs(env_parse_or("DB_MAX_LIFETIME_SECS", 300)),
+            },
+        })
+    }
+}
+
+/// 读取字符串环境变量，缺失时回退到默认值
+fn env_or(key: &str, default: &str) -> String {
+    std::env::var(key).unwrap_or_else(|_| default.to_string())
+}
+
+/// 读取可解析的环境变量，缺失或解析失败时回退到默认值
+fn env_parse_or<T: std::str::FromStr>(key: &str, default: T) -> T {
+    std::env::var(key)
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(default)
+}
