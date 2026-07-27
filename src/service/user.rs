@@ -1,7 +1,7 @@
 use anyhow::Context;
 use sea_orm::{
     ActiveValue::Set, ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter,
-    QuerySelect, SqlErr, sea_query::value::prelude::chrono,
+    QueryOrder, QuerySelect, SqlErr, sea_query::value::prelude::chrono,
 };
 
 use crate::{
@@ -16,7 +16,9 @@ pub async fn list(
     db: &DatabaseConnection,
     query: &crate::view::common::PageQuery,
 ) -> AppResult<crate::view::common::PageResult<crate::view::user::UserListItem>> {
+    // 按 id 降序（新用户在前），保证分页结果顺序稳定
     let list = user::Entity::find()
+        .order_by(user::Column::Id, sea_orm::Order::Desc)
         .offset(query.offset())
         .limit(query.limit())
         .all(db)
@@ -46,7 +48,11 @@ pub async fn create(
     }
 
     let now = chrono::Local::now().fixed_offset();
-    let password = bcrypt::hash(param.password, bcrypt::DEFAULT_COST).context("密码哈希失败")?;
+    // bcrypt 是 CPU 密集型同步操作，放到阻塞线程池执行，避免阻塞 tokio 运行时
+    let password = tokio::task::spawn_blocking(move || bcrypt::hash(param.password, bcrypt::DEFAULT_COST))
+        .await
+        .context("密码哈希任务执行失败")?
+        .context("密码哈希失败")?;
     // 写入数据库；并发导致唯一约束冲突时，同样视为"用户名已存在"
     match user::Entity::insert(user::ActiveModel {
         username: Set(param.username),
