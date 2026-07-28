@@ -76,3 +76,17 @@ pub async fn create(
         },
     }
 }
+
+///
+/// 详情
+///
+pub async fn find_by_id(
+    db: &DatabaseConnection,
+    id: u64,
+) -> AppResult<crate::view::user::UserDetail> {
+    let model = crate::entity::user::Entity::find_by_id(id)
+        .one(db)
+        .await?
+        .ok_or(AppError::NotFound)?;
+    Ok(model.into())
+}

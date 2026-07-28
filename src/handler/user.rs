@@ -4,12 +4,12 @@ use crate::{
     result::ApiResponse,
     view::{
         common::{PageQuery, PageResult},
-        user::{UserCreateParam, UserListItem},
+        user::{UserCreateParam, UserDetail, UserListItem},
     },
 };
 use axum::{
     Json,
-    extract::{Query, State},
+    extract::{Path, Query, State},
 };
 
 pub async fn list(
@@ -26,4 +26,15 @@ pub async fn create(
 ) -> AppResult<Json<ApiResponse>> {
     crate::service::user::create(&state.db, param).await?;
     Ok(Json(ApiResponse::ok_empty()))
+}
+
+///
+/// 查询用户详情
+///
+pub async fn detail(
+    State(state): State<AppState>,
+    Path(id): Path<u64>,
+) -> AppResult<Json<ApiResponse>> {
+    let detail: UserDetail = crate::service::user::find_by_id(&state.db, id).await?;
+    Ok(Json(ApiResponse::ok(detail)))
 }
