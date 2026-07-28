@@ -60,3 +60,9 @@ pub struct UserCreateParam {
     pub name: String,
     pub password: String,
 }
+
+// 编辑用户参数
+#[derive(Deserialize)]
+pub struct UserUpdateParam {
+    pub name: String,
+}

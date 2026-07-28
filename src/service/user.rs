@@ -1,14 +1,13 @@
 use anyhow::Context;
 use sea_orm::{
-    ActiveValue::Set,
+    ActiveModelTrait, ActiveValue::Set,
     DatabaseConnection, EntityTrait, PaginatorTrait, QueryOrder,
     QuerySelect, SqlErr,
     sea_query::value::prelude::{chrono, rust_decimal::prelude::Zero},
 };
 
 use crate::{
-    entity::user,
-    error::{AppError, AppResult},
+    entity::user, error::{AppError, AppResult}, view::user::UserUpdateParam,
 };
 
 ///
@@ -90,4 +89,25 @@ pub async fn find_by_id(
         .await?
         .ok_or(AppError::NotFound)?;
     Ok(model.into())
+}
+
+///
+/// 更新
+///
+pub async fn update(
+    db: &DatabaseConnection,
+    id: u64,
+    param: UserUpdateParam,
+) -> AppResult<()> {
+    let model = crate::entity::user::Entity::find_by_id(id)
+        .one(db)
+        .await?
+        .ok_or(AppError::NotFound)?;
+
+    // model -> ActiveModel：字段初始均为 Unchanged，只 Set 需要改的列
+    let mut active: user::ActiveModel = model.into();
+    active.name = Set(param.name);
+    active.updated_at = Set(chrono::Utc::now().fixed_offset());
+    active.update(db).await?;
+    Ok(())
 }

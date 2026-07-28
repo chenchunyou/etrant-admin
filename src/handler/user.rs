@@ -4,7 +4,7 @@ use crate::{
     result::ApiResponse,
     view::{
         common::{PageQuery, PageResult},
-        user::{UserCreateParam, UserDetail, UserListItem},
+        user::{UserCreateParam, UserDetail, UserListItem, UserUpdateParam},
     },
 };
 use axum::{
@@ -37,4 +37,16 @@ pub async fn detail(
 ) -> AppResult<Json<ApiResponse>> {
     let detail: UserDetail = crate::service::user::find_by_id(&state.db, id).await?;
     Ok(Json(ApiResponse::ok(detail)))
+}
+
+///
+/// 更新用户
+///
+pub async fn update(
+    State(state): State<AppState>,
+    Path(id): Path<u64>,
+    Json(param): Json<UserUpdateParam>,
+) -> AppResult<Json<ApiResponse>> {
+    crate::service::user::update(&state.db, id, param).await?;
+    Ok(Json(ApiResponse::ok_empty()))
 }
