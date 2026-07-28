@@ -59,9 +59,7 @@ async fn main() -> Result<()> {
     // 优雅关机：收到 SIGINT(Ctrl+C)/SIGTERM 后停止接收新连接，等待在途请求处理完成
     let shutdown = async {
         let ctrl_c = async {
-            signal::ctrl_c()
-                .await
-                .expect("install Ctrl+C handler 失败");
+            signal::ctrl_c().await.expect("install Ctrl+C handler 失败");
         };
 
         #[cfg(unix)]

@@ -50,10 +50,11 @@ pub async fn create(
     // 使用 UTC 时间，避免依赖服务器本地时区导致时间记录不一致
     let now = chrono::Utc::now().fixed_offset();
     // bcrypt 是 CPU 密集型同步操作，放到阻塞线程池执行，避免阻塞 tokio 运行时
-    let password = tokio::task::spawn_blocking(move || bcrypt::hash(param.password, bcrypt::DEFAULT_COST))
-        .await
-        .context("密码哈希任务执行失败")?
-        .context("密码哈希失败")?;
+    let password =
+        tokio::task::spawn_blocking(move || bcrypt::hash(param.password, bcrypt::DEFAULT_COST))
+            .await
+            .context("密码哈希任务执行失败")?
+            .context("密码哈希失败")?;
     // 写入数据库；并发导致唯一约束冲突时，同样视为"用户名已存在"
     match user::Entity::insert(user::ActiveModel {
         username: Set(param.username),
