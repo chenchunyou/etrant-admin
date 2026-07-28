@@ -19,6 +19,9 @@ pub enum AppError {
     #[error("参数错误: {0}")]
     BadRequest(String),
 
+    #[error("冲突: {0}")]
+    Conflict(String),
+
     #[error("数据库错误")]
     Db(#[from] sea_orm::DbErr),
 
@@ -43,6 +46,7 @@ impl IntoResponse for AppError {
             AppError::Unauthorized => (StatusCode::UNAUTHORIZED, 401, self.to_string()),
             AppError::NotFound => (StatusCode::NOT_FOUND, 404, self.to_string()),
             AppError::BadRequest(m) => (StatusCode::BAD_REQUEST, 400, m.clone()),
+            AppError::Conflict(m) => (StatusCode::CONFLICT, 409, m.clone()),
             AppError::Db(e) => {
                 tracing::error!(error = ?e, "database error");
                 (StatusCode::INTERNAL_SERVER_ERROR, 500, "数据库错误".into())

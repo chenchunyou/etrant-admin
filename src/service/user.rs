@@ -45,7 +45,7 @@ pub async fn create(
         .await?
         .is_zero()
     {
-        return Err(AppError::BadRequest("用户名已存在".into()));
+        return Err(AppError::Conflict("用户名已存在".into()));
     }
 
     // 使用 UTC 时间，避免依赖服务器本地时区导致时间记录不一致
@@ -71,7 +71,7 @@ pub async fn create(
         Ok(_) => Ok(()),
         Err(e) => match e.sql_err() {
             Some(SqlErr::UniqueConstraintViolation(_)) => {
-                Err(AppError::BadRequest("用户名已存在".into()))
+                Err(AppError::Conflict("用户名已存在".into()))
             }
             _ => Err(e.into()),
         },
