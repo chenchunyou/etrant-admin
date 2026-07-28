@@ -4,13 +4,14 @@ use crate::{
     result::ApiResponse,
     view::{
         common::{PageQuery, PageResult},
-        user::{UserCreateParam, UserDetail, UserListItem, UserUpdateParam},
+        user::{UserBatchDeleteParam, UserCreateParam, UserDetail, UserListItem, UserUpdateParam},
     },
 };
 use axum::{
     Json,
     extract::{Path, Query, State},
 };
+use serde_json::json;
 
 pub async fn list(
     State(state): State<AppState>,
@@ -60,4 +61,15 @@ pub async fn delete(
 ) -> AppResult<Json<ApiResponse>> {
     crate::service::user::delete(&state.db, id).await?;
     Ok(Json(ApiResponse::ok_empty()))
+}
+
+///
+/// 批量删除用户
+///
+pub async fn batch_delete(
+    State(state): State<AppState>,
+    Json(param): Json<UserBatchDeleteParam>,
+) -> AppResult<Json<ApiResponse>> {
+    let deleted = crate::service::user::batch_delete(&state.db, param).await?;
+    Ok(Json(ApiResponse::ok(json!({ "deleted": deleted }))))
 }

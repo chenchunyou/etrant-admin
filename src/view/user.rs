@@ -66,3 +66,9 @@ pub struct UserCreateParam {
 pub struct UserUpdateParam {
     pub name: String,
 }
+
+// 批量删除用户参数
+#[derive(Deserialize)]
+pub struct UserBatchDeleteParam {
+    pub ids: Vec<u64>,
+}

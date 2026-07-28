@@ -7,7 +7,9 @@ use sea_orm::{
 };
 
 use crate::{
-    entity::user, error::{AppError, AppResult}, view::user::UserUpdateParam,
+    entity::user,
+    error::{AppError, AppResult},
+    view::user::{UserBatchDeleteParam, UserUpdateParam},
 };
 
 ///
@@ -125,4 +127,22 @@ pub async fn delete(db: &DatabaseConnection, id: u64) -> AppResult<()> {
         return Err(AppError::NotFound);
     }
     Ok(())
+}
+
+///
+/// 批量删除
+///
+pub async fn batch_delete(
+    db: &DatabaseConnection,
+    param: UserBatchDeleteParam,
+) -> AppResult<u64> {
+    if param.ids.is_empty() {
+        return Err(AppError::BadRequest("ids 不能为空".into()));
+    }
+    // 一次 DELETE ... WHERE id IN (...)，不存在的 id 自动忽略，返回实际删除条数
+    let res = user::Entity::delete_many()
+        .filter(user::Column::Id.is_in(param.ids))
+        .exec(db)
+        .await?;
+    Ok(res.rows_affected)
 }
