@@ -1,7 +1,9 @@
 use anyhow::Context;
 use sea_orm::{
-    ActiveValue::Set, ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter,
-    QueryOrder, QuerySelect, SqlErr, sea_query::value::prelude::chrono,
+    ActiveValue::Set,
+    DatabaseConnection, EntityTrait, PaginatorTrait, QueryOrder,
+    QuerySelect, SqlErr,
+    sea_query::value::prelude::{chrono, rust_decimal::prelude::Zero},
 };
 
 use crate::{
@@ -38,11 +40,10 @@ pub async fn create(
     param: crate::view::user::UserCreateParam,
 ) -> AppResult<()> {
     // 检查用户名是否已存在
-    if user::Entity::find()
-        .filter(user::Column::Username.eq(&param.username))
-        .one(db)
+    if !user::Entity::find_by_username(&param.username)
+        .count(db)
         .await?
-        .is_some()
+        .is_zero()
     {
         return Err(AppError::BadRequest("用户名已存在".into()));
     }
