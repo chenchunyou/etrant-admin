@@ -1,9 +1,9 @@
 use anyhow::Context;
 use sea_orm::{
-    ActiveModelTrait, ActiveValue::Set,
-    DatabaseConnection, EntityTrait, PaginatorTrait, QueryOrder,
+    ActiveValue::Set, ColumnTrait,
+    DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder,
     QuerySelect, SqlErr,
-    sea_query::value::prelude::{chrono, rust_decimal::prelude::Zero},
+    sea_query::{Expr, value::prelude::{chrono, rust_decimal::prelude::Zero}},
 };
 
 use crate::{
@@ -99,16 +99,19 @@ pub async fn update(
     id: u64,
     param: UserUpdateParam,
 ) -> AppResult<()> {
-    let model = crate::entity::user::Entity::find_by_id(id)
-        .one(db)
-        .await?
-        .ok_or(AppError::NotFound)?;
-
-    // model -> ActiveModel：字段初始均为 Unchanged，只 Set 需要改的列
-    let mut active: user::ActiveModel = model.into();
-    active.name = Set(param.name);
-    active.updated_at = Set(chrono::Utc::now().fixed_offset());
-    active.update(db).await?;
+    // 单条 UPDATE，通过 rows_affected 判断记录是否存在，避免先 SELECT 再 UPDATE
+    let res = user::Entity::update_many()
+        .col_expr(user::Column::Name, Expr::value(param.name))
+        .col_expr(
+            user::Column::UpdatedAt,
+            Expr::value(chrono::Utc::now().fixed_offset()),
+        )
+        .filter(user::Column::Id.eq(id))
+        .exec(db)
+        .await?;
+    if res.rows_affected == 0 {
+        return Err(AppError::NotFound);
+    }
     Ok(())
 }
 
