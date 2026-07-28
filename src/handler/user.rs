@@ -50,3 +50,14 @@ pub async fn update(
     crate::service::user::update(&state.db, id, param).await?;
     Ok(Json(ApiResponse::ok_empty()))
 }
+
+///
+/// 删除用户
+///
+pub async fn delete(
+    State(state): State<AppState>,
+    Path(id): Path<u64>,
+) -> AppResult<Json<ApiResponse>> {
+    crate::service::user::delete(&state.db, id).await?;
+    Ok(Json(ApiResponse::ok_empty()))
+}

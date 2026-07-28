@@ -111,3 +111,15 @@ pub async fn update(
     active.update(db).await?;
     Ok(())
 }
+
+///
+/// 删除
+///
+pub async fn delete(db: &DatabaseConnection, id: u64) -> AppResult<()> {
+    // 通过 rows_affected 判断记录是否存在，避免多一次查询
+    let res = user::Entity::delete_by_id(id).exec(db).await?;
+    if res.rows_affected == 0 {
+        return Err(AppError::NotFound);
+    }
+    Ok(())
+}
