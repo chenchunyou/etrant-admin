@@ -1,31 +1,34 @@
 use serde::Serialize;
-use serde_json::{Value, json};
 use utoipa::ToSchema;
 
-/// 统一响应结构：`{ code, message, data }`，code=0 表示成功
+/// 统一成功响应结构：`{ code, message, data }`，code=0 表示成功
 #[derive(Debug, Serialize, ToSchema)]
-pub struct ApiResponse {
+pub struct ApiResponse<T: Serialize> {
     pub code: i32,
     pub message: String,
-    pub data: Value,
+    pub data: T,
 }
 
-impl ApiResponse {
+impl<T: Serialize> ApiResponse<T> {
     /// 成功并携带数据
-    pub fn ok<T: Serialize>(data: T) -> Self {
+    pub fn ok(data: T) -> Self {
         Self {
             code: 0,
             message: "success".into(),
-            data: serde_json::to_value(data).unwrap_or(Value::Null),
+            data,
         }
     }
+}
 
-    /// 成功但无数据
-    pub fn ok_empty() -> Self {
-        Self {
-            code: 0,
-            message: "success".into(),
-            data: json!({}),
-        }
-    }
+/// 空数据占位，序列化为 `{}`，用于无返回数据的成功响应
+#[derive(Debug, Default, Serialize, ToSchema)]
+pub struct Empty {}
+
+/// 统一错误响应结构：`{ code, message, data: null }`
+#[derive(Debug, Serialize, ToSchema)]
+pub struct ApiErrorResponse {
+    pub code: i32,
+    pub message: String,
+    /// 错误响应 data 恒为 null
+    pub data: (),
 }

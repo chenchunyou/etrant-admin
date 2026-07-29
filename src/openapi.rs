@@ -1,7 +1,7 @@
 use utoipa::OpenApi;
 
 use crate::handler::{role, user};
-use crate::result::ApiResponse;
+use crate::result::{ApiErrorResponse, Empty};
 use crate::view::common::DeletedResult;
 use crate::view::role::{
     RoleBatchDeleteParam, RoleCreateParam, RoleDetail, RoleListItem, RoleUpdateParam,
@@ -33,7 +33,6 @@ use crate::view::user::{
         role::batch_delete,
     ),
     components(schemas(
-        ApiResponse,
         UserListItem,
         UserDetail,
         UserCreateParam,
@@ -45,6 +44,8 @@ use crate::view::user::{
         RoleUpdateParam,
         RoleBatchDeleteParam,
         DeletedResult,
+        Empty,
+        ApiErrorResponse,
     )),
     tags(
         (name = "user", description = "用户管理"),
@@ -52,3 +53,4 @@ use crate::view::user::{
     )
 )]
 pub struct ApiDoc;
+
