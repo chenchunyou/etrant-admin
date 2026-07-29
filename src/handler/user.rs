@@ -12,6 +12,9 @@ use axum::{
     extract::{Path, Query, State},
 };
 
+///
+/// 查询用户列表
+///
 #[utoipa::path(
     get,
     path = "/user",
@@ -29,6 +32,9 @@ pub async fn list(
     Ok(Json(ApiResponse::ok(page)))
 }
 
+///
+/// 创建用户
+///
 #[utoipa::path(
     post,
     path = "/user",

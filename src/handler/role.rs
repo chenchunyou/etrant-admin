@@ -12,6 +12,9 @@ use axum::{
     extract::{Path, Query, State},
 };
 
+///
+/// 查询角色列表
+///
 #[utoipa::path(
     get,
     path = "/role",
@@ -29,6 +32,10 @@ pub async fn list(
     Ok(Json(ApiResponse::ok(page)))
 }
 
+
+///
+/// 创建角色
+///
 #[utoipa::path(
     post,
     path = "/role",
