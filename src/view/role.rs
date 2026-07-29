@@ -5,11 +5,17 @@ use utoipa::ToSchema;
 // 角色列表项
 #[derive(Serialize, ToSchema)]
 pub struct RoleListItem {
+    /// 角色 id
     id: u64,
+    /// 角色名称
     name: String,
+    /// 角色编码，全局唯一
     code: String,
+    /// 描述
     description: Option<String>,
+    /// 创建时间
     created_at: chrono::DateTime<FixedOffset>,
+    /// 更新时间
     updated_at: chrono::DateTime<FixedOffset>,
 }
 
@@ -29,11 +35,17 @@ impl From<crate::entity::role::Model> for RoleListItem {
 // 角色详情
 #[derive(Serialize, ToSchema)]
 pub struct RoleDetail {
+    /// 角色 id
     id: u64,
+    /// 角色名称
     name: String,
+    /// 角色编码，全局唯一
     code: String,
+    /// 描述
     description: Option<String>,
+    /// 创建时间
     created_at: chrono::DateTime<FixedOffset>,
+    /// 更新时间
     updated_at: chrono::DateTime<FixedOffset>,
 }
 
@@ -53,20 +65,26 @@ impl From<crate::entity::role::Model> for RoleDetail {
 // 创建角色参数
 #[derive(Deserialize, ToSchema)]
 pub struct RoleCreateParam {
+    /// 角色名称
     pub name: String,
+    /// 角色编码，全局唯一
     pub code: String,
+    /// 描述
     pub description: Option<String>,
 }
 
 // 编辑角色参数
 #[derive(Deserialize, ToSchema)]
 pub struct RoleUpdateParam {
+    /// 角色名称
     pub name: String,
+    /// 描述
     pub description: Option<String>,
 }
 
 // 批量删除角色参数
 #[derive(Deserialize, ToSchema)]
 pub struct RoleBatchDeleteParam {
+    /// 待删除的角色 id 列表，不可为空
     pub ids: Vec<u64>,
 }
