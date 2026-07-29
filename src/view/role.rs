@@ -1,8 +1,9 @@
 use sea_orm::sqlx::types::chrono::{self, FixedOffset};
 use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
 
 // 角色列表项
-#[derive(Serialize)]
+#[derive(Serialize, ToSchema)]
 pub struct RoleListItem {
     id: u64,
     name: String,
@@ -26,7 +27,7 @@ impl From<crate::entity::role::Model> for RoleListItem {
 }
 
 // 角色详情
-#[derive(Serialize)]
+#[derive(Serialize, ToSchema)]
 pub struct RoleDetail {
     id: u64,
     name: String,
@@ -50,7 +51,7 @@ impl From<crate::entity::role::Model> for RoleDetail {
 }
 
 // 创建角色参数
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct RoleCreateParam {
     pub name: String,
     pub code: String,
@@ -58,14 +59,14 @@ pub struct RoleCreateParam {
 }
 
 // 编辑角色参数
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct RoleUpdateParam {
     pub name: String,
     pub description: Option<String>,
 }
 
 // 批量删除角色参数
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct RoleBatchDeleteParam {
     pub ids: Vec<u64>,
 }

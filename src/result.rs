@@ -1,8 +1,9 @@
 use serde::Serialize;
 use serde_json::{Value, json};
+use utoipa::ToSchema;
 
 /// 统一响应结构：`{ code, message, data }`，code=0 表示成功
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, ToSchema)]
 pub struct ApiResponse {
     pub code: i32,
     pub message: String,

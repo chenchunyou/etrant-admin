@@ -1,0 +1,54 @@
+use utoipa::OpenApi;
+
+use crate::handler::{role, user};
+use crate::result::ApiResponse;
+use crate::view::common::DeletedResult;
+use crate::view::role::{
+    RoleBatchDeleteParam, RoleCreateParam, RoleDetail, RoleListItem, RoleUpdateParam,
+};
+use crate::view::user::{
+    UserBatchDeleteParam, UserCreateParam, UserDetail, UserListItem, UserUpdateParam,
+};
+
+/// 聚合所有接口与 schema 的 OpenAPI 文档定义
+#[derive(OpenApi)]
+#[openapi(
+    info(
+        title = "uqubang-admin 接口文档",
+        version = "0.1.0",
+        description = "uqubang 后台管理服务接口"
+    ),
+    paths(
+        user::list,
+        user::create,
+        user::detail,
+        user::update,
+        user::delete,
+        user::batch_delete,
+        role::list,
+        role::create,
+        role::detail,
+        role::update,
+        role::delete,
+        role::batch_delete,
+    ),
+    components(schemas(
+        ApiResponse,
+        UserListItem,
+        UserDetail,
+        UserCreateParam,
+        UserUpdateParam,
+        UserBatchDeleteParam,
+        RoleListItem,
+        RoleDetail,
+        RoleCreateParam,
+        RoleUpdateParam,
+        RoleBatchDeleteParam,
+        DeletedResult,
+    )),
+    tags(
+        (name = "user", description = "用户管理"),
+        (name = "role", description = "角色管理"),
+    )
+)]
+pub struct ApiDoc;

@@ -15,6 +15,8 @@ tokio = { version = "1.53.1", features = ["full"] }
 tower-http = { version = "0.6", features = ["trace"] }
 tracing = "0.1.44"
 tracing-subscriber = "0.3.23"
+utoipa = { version = "5.5.0", features = ["axum_extras", "chrono"] }
+utoipa-scalar = { version = "0.3.0", features = ["axum"] }
 
 [dependencies.sea-orm]
 version = "2.0.0"

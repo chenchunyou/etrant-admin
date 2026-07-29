@@ -1,8 +1,9 @@
 use sea_orm::sqlx::types::chrono::{self, FixedOffset};
 use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
 
 // 用户列表项
-#[derive(Serialize)]
+#[derive(Serialize, ToSchema)]
 pub struct UserListItem {
     id: u64,
     username: String,
@@ -28,7 +29,7 @@ impl From<crate::entity::user::Model> for UserListItem {
 }
 
 // 用户详情
-#[derive(Serialize)]
+#[derive(Serialize, ToSchema)]
 pub struct UserDetail {
     id: u64,
     username: String,
@@ -54,7 +55,7 @@ impl From<crate::entity::user::Model> for UserDetail {
 }
 
 // 创建用户参数
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct UserCreateParam {
     pub username: String,
     pub name: String,
@@ -62,13 +63,13 @@ pub struct UserCreateParam {
 }
 
 // 编辑用户参数
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct UserUpdateParam {
     pub name: String,
 }
 
 // 批量删除用户参数
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct UserBatchDeleteParam {
     pub ids: Vec<u64>,
 }
