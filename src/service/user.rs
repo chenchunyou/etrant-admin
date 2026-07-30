@@ -1,9 +1,11 @@
 use anyhow::Context;
 use sea_orm::{
-    ActiveValue::Set, ColumnTrait,
-    DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder,
-    QuerySelect, SqlErr,
-    sea_query::{Expr, value::prelude::{chrono, rust_decimal::prelude::Zero}},
+    ActiveValue::Set,
+    ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter, QuerySelect, SqlErr,
+    sea_query::{
+        Expr,
+        value::prelude::{chrono, rust_decimal::prelude::Zero},
+    },
 };
 
 use crate::{
@@ -19,9 +21,7 @@ pub async fn list(
     db: &DatabaseConnection,
     query: &crate::view::common::PageQuery,
 ) -> AppResult<crate::view::common::PageResult<crate::view::user::UserListItem>> {
-    // 按 id 降序（新用户在前），保证分页结果顺序稳定
     let list = user::Entity::find()
-        .order_by(user::Column::Id, sea_orm::Order::Desc)
         .offset(query.offset())
         .limit(query.limit())
         .all(db)
@@ -96,11 +96,7 @@ pub async fn find_by_id(
 ///
 /// 更新
 ///
-pub async fn update(
-    db: &DatabaseConnection,
-    id: u64,
-    param: UserUpdateParam,
-) -> AppResult<()> {
+pub async fn update(db: &DatabaseConnection, id: u64, param: UserUpdateParam) -> AppResult<()> {
     // 单条 UPDATE，通过 rows_affected 判断记录是否存在，避免先 SELECT 再 UPDATE
     let res = user::Entity::update_many()
         .col_expr(user::Column::Name, Expr::value(param.name))
@@ -132,10 +128,7 @@ pub async fn delete(db: &DatabaseConnection, id: u64) -> AppResult<()> {
 ///
 /// 批量删除
 ///
-pub async fn batch_delete(
-    db: &DatabaseConnection,
-    param: UserBatchDeleteParam,
-) -> AppResult<u64> {
+pub async fn batch_delete(db: &DatabaseConnection, param: UserBatchDeleteParam) -> AppResult<u64> {
     if param.ids.is_empty() {
         return Err(AppError::BadRequest("ids 不能为空".into()));
     }

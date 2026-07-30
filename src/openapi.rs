@@ -53,4 +53,3 @@ use crate::view::user::{
     )
 )]
 pub struct ApiDoc;
-

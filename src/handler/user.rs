@@ -1,7 +1,7 @@
 use crate::{
     app::AppState,
     error::AppResult,
-    result::{ApiResponse, ApiErrorResponse, Empty},
+    result::{ApiErrorResponse, ApiResponse, Empty},
     view::{
         common::{DeletedResult, PageQuery, PageResult},
         user::{UserBatchDeleteParam, UserCreateParam, UserDetail, UserListItem, UserUpdateParam},

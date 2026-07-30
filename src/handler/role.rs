@@ -1,7 +1,7 @@
 use crate::{
     app::AppState,
     error::AppResult,
-    result::{ApiResponse, ApiErrorResponse, Empty},
+    result::{ApiErrorResponse, ApiResponse, Empty},
     view::{
         common::{DeletedResult, PageQuery, PageResult},
         role::{RoleBatchDeleteParam, RoleCreateParam, RoleDetail, RoleListItem, RoleUpdateParam},
@@ -31,7 +31,6 @@ pub async fn list(
     let page = crate::service::role::list(&state.db, &query).await?;
     Ok(Json(ApiResponse::ok(page)))
 }
-
 
 ///
 /// 创建角色
