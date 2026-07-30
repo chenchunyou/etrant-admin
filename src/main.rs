@@ -5,6 +5,7 @@ use crate::app::AppState;
 use crate::config::Config;
 
 pub mod app;
+pub mod auth;
 pub mod config;
 pub mod error;
 pub mod openapi;
@@ -46,7 +47,10 @@ async fn main() -> Result<()> {
         .sync(&db)
         .await?;
 
-    let state = AppState { db };
+    let state = AppState {
+        db,
+        auth: config.auth.clone(),
+    };
 
     let app = route::app(state);
 

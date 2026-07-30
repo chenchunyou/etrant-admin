@@ -7,6 +7,7 @@ use anyhow::{Context, Result};
 pub struct Config {
     pub server: ServerConfig,
     pub db: DbConfig,
+    pub auth: AuthConfig,
 }
 
 #[derive(Debug, Clone)]
@@ -26,10 +27,23 @@ pub struct DbConfig {
     pub max_lifetime: Duration,
 }
 
+/// JWT 认证配置
+#[derive(Debug, Clone)]
+pub struct AuthConfig {
+    /// JWT 签名密钥
+    pub jwt_secret: String,
+    /// access token 有效期（秒）
+    pub access_expire_secs: i64,
+    /// refresh token 有效期（秒）
+    pub refresh_expire_secs: i64,
+}
+
 impl Config {
-    /// 从环境变量构建配置，缺失项使用默认值；`DATABASE_URL` 为必填
+    /// 从环境变量构建配置，缺失项使用默认值；`DATABASE_URL` 与 `JWT_SECRET` 为必填
     pub fn from_env() -> Result<Self> {
         let url = std::env::var("DATABASE_URL").context("缺少环境变量 DATABASE_URL")?;
+        let jwt_secret =
+            std::env::var("JWT_SECRET").context("缺少环境变量 JWT_SECRET")?;
 
         Ok(Self {
             server: ServerConfig {
@@ -44,6 +58,11 @@ impl Config {
                 acquire_timeout: Duration::from_secs(env_parse_or("DB_ACQUIRE_TIMEOUT_SECS", 3)),
                 idle_timeout: Duration::from_secs(env_parse_or("DB_IDLE_TIMEOUT_SECS", 30)),
                 max_lifetime: Duration::from_secs(env_parse_or("DB_MAX_LIFETIME_SECS", 300)),
+            },
+            auth: AuthConfig {
+                jwt_secret,
+                access_expire_secs: env_parse_or("JWT_ACCESS_EXPIRE_SECS", 1800),
+                refresh_expire_secs: env_parse_or("JWT_REFRESH_EXPIRE_SECS", 604800),
             },
         })
     }

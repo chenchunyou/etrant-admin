@@ -1,7 +1,8 @@
 use utoipa::OpenApi;
 
-use crate::handler::{role, user};
+use crate::handler::{auth, role, user};
 use crate::result::{ApiErrorResponse, Empty};
+use crate::view::auth::{LoginParam, LoginResult, LoginUser, RefreshParam, RefreshResult};
 use crate::view::common::DeletedResult;
 use crate::view::role::{
     RoleBatchDeleteParam, RoleCreateParam, RoleDetail, RoleListItem, RoleUpdateParam,
@@ -19,6 +20,8 @@ use crate::view::user::{
         description = "uqubang 后台管理服务接口"
     ),
     paths(
+        auth::login,
+        auth::refresh,
         user::list,
         user::create,
         user::detail,
@@ -33,6 +36,11 @@ use crate::view::user::{
         role::batch_delete,
     ),
     components(schemas(
+        LoginParam,
+        LoginResult,
+        LoginUser,
+        RefreshParam,
+        RefreshResult,
         UserListItem,
         UserDetail,
         UserCreateParam,
@@ -48,6 +56,7 @@ use crate::view::user::{
         ApiErrorResponse,
     )),
     tags(
+        (name = "auth", description = "认证"),
         (name = "user", description = "用户管理"),
         (name = "role", description = "角色管理"),
     )
