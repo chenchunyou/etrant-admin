@@ -25,6 +25,9 @@ pub struct Model {
     pub created_at: chrono::DateTime<FixedOffset>,
     // 更新时间
     pub updated_at: chrono::DateTime<FixedOffset>,
+    // 用户拥有的角色（多对多，经 user_role 关联表）
+    #[sea_orm(has_many, via = "user_role")]
+    pub roles: HasMany<super::role::Entity>,
 }
 
 impl ActiveModelBehavior for ActiveModel {}

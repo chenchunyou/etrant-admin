@@ -1,11 +1,9 @@
 use anyhow::Context;
 use sea_orm::{
     ActiveValue::Set,
-    ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter, QuerySelect, SqlErr,
-    sea_query::{
-        Expr,
-        value::prelude::{chrono, rust_decimal::prelude::Zero},
-    },
+    ColumnTrait, DatabaseConnection, EntityLoaderTrait, EntityTrait, IntoActiveModel,
+    PaginatorTrait, QueryFilter, QuerySelect, SqlErr,
+    sea_query::value::prelude::{chrono, rust_decimal::prelude::Zero},
 };
 
 use crate::{
@@ -86,7 +84,10 @@ pub async fn find_by_id(
     db: &DatabaseConnection,
     id: u64,
 ) -> AppResult<crate::view::user::UserDetail> {
-    let model = crate::entity::user::Entity::find_by_id(id)
+    // Entity Loader：一次查询加载用户及其角色，1-N 走 loader 批量查询，避免 N+1
+    let model = user::Entity::load()
+        .filter_by_id(id)
+        .with(crate::entity::role::Entity)
         .one(db)
         .await?
         .ok_or(AppError::NotFound)?;
@@ -94,22 +95,40 @@ pub async fn find_by_id(
 }
 
 ///
-/// 更新
+/// 更新（同时覆盖式设置角色）
 ///
 pub async fn update(db: &DatabaseConnection, id: u64, param: UserUpdateParam) -> AppResult<()> {
-    // 单条 UPDATE，通过 rows_affected 判断记录是否存在，避免先 SELECT 再 UPDATE
-    let res = user::Entity::update_many()
-        .col_expr(user::Column::Name, Expr::value(param.name))
-        .col_expr(
-            user::Column::UpdatedAt,
-            Expr::value(chrono::Utc::now().fixed_offset()),
-        )
-        .filter(user::Column::Id.eq(id))
-        .exec(db)
-        .await?;
-    if res.rows_affected == 0 {
-        return Err(AppError::NotFound);
-    }
+    // 用 loader 取 ModelEx，才能转换出带关系字段的 ActiveModelEx；同时校验用户存在
+    let user = user::Entity::load()
+        .filter_by_id(id)
+        .with(crate::entity::role::Entity)
+        .one(db)
+        .await?
+        .ok_or(AppError::NotFound)?;
+
+    let mut user = user.into_active_model();
+    user.name = Set(param.name);
+    user.updated_at = Set(chrono::Utc::now().fixed_offset());
+
+    // role_ids 覆盖式替换原有角色：空列表表示清空
+    let roles = if param.role_ids.is_empty() {
+        Vec::new()
+    } else {
+        let ids_len = param.role_ids.len();
+        let roles = crate::entity::role::Entity::find()
+            .filter(crate::entity::role::Column::Id.is_in(param.role_ids))
+            .all(db)
+            .await?;
+        if roles.len() != ids_len {
+            return Err(AppError::BadRequest("部分角色不存在".into()));
+        }
+        roles
+    };
+    // Replace 语义：删除不在新集合中的旧关联、插入新关联，一次 save 完成
+    user.roles
+        .replace_all(roles.into_iter().map(|r| r.into_active_model().into()));
+
+    user.save(db).await?;
     Ok(())
 }
 

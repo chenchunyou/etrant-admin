@@ -62,6 +62,20 @@ impl From<crate::entity::role::Model> for RoleDetail {
     }
 }
 
+// 通过 Entity Loader 加载关联后的角色，转换为列表项（用于查询用户拥有的角色）
+impl From<crate::entity::role::ModelEx> for RoleListItem {
+    fn from(model: crate::entity::role::ModelEx) -> Self {
+        RoleListItem {
+            id: model.id,
+            name: model.name,
+            code: model.code,
+            description: model.description,
+            created_at: model.created_at,
+            updated_at: model.updated_at,
+        }
+    }
+}
+
 // 创建角色参数
 #[derive(Deserialize, ToSchema)]
 pub struct RoleCreateParam {

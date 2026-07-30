@@ -52,10 +52,12 @@ pub struct UserDetail {
     created_at: chrono::DateTime<FixedOffset>,
     /// 更新时间
     updated_at: chrono::DateTime<FixedOffset>,
+    /// 用户拥有的角色列表
+    pub roles: Vec<crate::view::role::RoleListItem>,
 }
 
-impl From<crate::entity::user::Model> for UserDetail {
-    fn from(model: crate::entity::user::Model) -> Self {
+impl From<crate::entity::user::ModelEx> for UserDetail {
+    fn from(model: crate::entity::user::ModelEx) -> Self {
         UserDetail {
             id: model.id,
             username: model.username,
@@ -64,6 +66,11 @@ impl From<crate::entity::user::Model> for UserDetail {
             email: model.email,
             created_at: model.created_at,
             updated_at: model.updated_at,
+            roles: model
+                .roles
+                .into_iter()
+                .map(crate::view::role::RoleListItem::from)
+                .collect(),
         }
     }
 }
@@ -84,6 +91,8 @@ pub struct UserCreateParam {
 pub struct UserUpdateParam {
     /// 用户名称
     pub name: String,
+    /// 角色 id 列表，覆盖式：替换原有角色，空列表表示清空角色
+    pub role_ids: Vec<u64>,
 }
 
 // 批量删除用户参数

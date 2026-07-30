@@ -85,6 +85,7 @@ pub async fn detail(
     responses(
         (status = 200, body = ApiResponse<Empty>, description = "更新成功"),
         (status = 404, body = ApiErrorResponse, description = "用户不存在"),
+        (status = 400, body = ApiErrorResponse, description = "部分角色不存在"),
     ),
     tag = "user"
 )]
