@@ -22,7 +22,7 @@ pub async fn login(
         .filter(user::Column::Username.eq(&param.username))
         .one(db)
         .await?
-        .ok_or_else(|| AppError::Biz(401, "用户名或密码错误".into()))?;
+        .ok_or(AppError::Unauthorized)?;
 
     // bcrypt::verify 是 CPU 密集型同步操作，放阻塞线程池，避免阻塞 tokio 运行时
     let password = param.password;
@@ -35,7 +35,7 @@ pub async fn login(
             AppError::Internal(anyhow::anyhow!("密码校验失败"))
         })?;
     if !verified {
-        return Err(AppError::Biz(401, "用户名或密码错误".into()));
+        return Err(AppError::Unauthorized);
     }
 
     // 签发双 token
