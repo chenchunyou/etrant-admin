@@ -46,6 +46,8 @@ pub struct RefreshParam {
 pub struct RefreshResult {
     /// 新签发的 access token
     pub access_token: String,
+    /// 新签发的 refresh token（滚动续期，重置为完整有效期，活跃用户不会被踢下线）
+    pub refresh_token: String,
     /// access token 有效期（秒）
     pub access_expires_in: i64,
 }

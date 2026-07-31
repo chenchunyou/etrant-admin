@@ -84,12 +84,19 @@ pub async fn refresh(
         return Err(AppError::Unauthorized);
     }
 
-    // 签发新 access token
+    // 签发新 access token，并滚动续期 refresh token（重置为完整有效期，活跃用户不被踢下线）
     let access_token =
         encode_token(claims.sub, TOKEN_TYPE_ACCESS, &auth.jwt_secret, auth.access_expire_secs)?;
+    let refresh_token = encode_token(
+        claims.sub,
+        TOKEN_TYPE_REFRESH,
+        &auth.jwt_secret,
+        auth.refresh_expire_secs,
+    )?;
 
     Ok(RefreshResult {
         access_token,
+        refresh_token,
         access_expires_in: auth.access_expire_secs,
     })
 }
