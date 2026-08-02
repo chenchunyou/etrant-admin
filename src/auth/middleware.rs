@@ -5,7 +5,7 @@ use axum::{
 };
 
 use crate::app::AppState;
-use crate::auth::{AuthUser, decode_token, TOKEN_TYPE_ACCESS};
+use crate::auth::{AuthUser, TOKEN_TYPE_ACCESS, decode_token};
 use crate::error::AppError;
 
 /// JWT 鉴权中间件：校验 Authorization: Bearer <access_token>，

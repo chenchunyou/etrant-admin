@@ -42,8 +42,7 @@ impl Config {
     /// 从环境变量构建配置，缺失项使用默认值；`DATABASE_URL` 与 `JWT_SECRET` 为必填
     pub fn from_env() -> Result<Self> {
         let url = std::env::var("DATABASE_URL").context("缺少环境变量 DATABASE_URL")?;
-        let jwt_secret =
-            std::env::var("JWT_SECRET").context("缺少环境变量 JWT_SECRET")?;
+        let jwt_secret = std::env::var("JWT_SECRET").context("缺少环境变量 JWT_SECRET")?;
 
         Ok(Self {
             server: ServerConfig {

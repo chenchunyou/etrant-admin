@@ -49,11 +49,7 @@ pub fn encode_token(
 }
 
 /// 校验并解码 token：校验签名、有效期与 token 类型是否匹配
-pub fn decode_token(
-    token: &str,
-    secret: &str,
-    expected_t_type: &str,
-) -> Result<Claims, AppError> {
+pub fn decode_token(token: &str, secret: &str, expected_t_type: &str) -> Result<Claims, AppError> {
     let token_data = decode::<Claims>(
         token,
         &DecodingKey::from_secret(secret.as_bytes()),

@@ -1,13 +1,11 @@
 use anyhow::Context;
 use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter};
 
-use crate::auth::{decode_token, encode_token, TOKEN_TYPE_ACCESS, TOKEN_TYPE_REFRESH};
+use crate::auth::{TOKEN_TYPE_ACCESS, TOKEN_TYPE_REFRESH, decode_token, encode_token};
 use crate::config::AuthConfig;
 use crate::entity::user;
 use crate::error::{AppError, AppResult};
-use crate::view::auth::{
-    LoginParam, LoginResult, LoginUser, RefreshParam, RefreshResult,
-};
+use crate::view::auth::{LoginParam, LoginResult, LoginUser, RefreshParam, RefreshResult};
 
 ///
 /// 登录：校验用户名密码，签发 access + refresh 双 token
@@ -85,8 +83,12 @@ pub async fn refresh(
     }
 
     // 签发新 access token，并滚动续期 refresh token（重置为完整有效期，活跃用户不被踢下线）
-    let access_token =
-        encode_token(claims.sub, TOKEN_TYPE_ACCESS, &auth.jwt_secret, auth.access_expire_secs)?;
+    let access_token = encode_token(
+        claims.sub,
+        TOKEN_TYPE_ACCESS,
+        &auth.jwt_secret,
+        auth.access_expire_secs,
+    )?;
     let refresh_token = encode_token(
         claims.sub,
         TOKEN_TYPE_REFRESH,

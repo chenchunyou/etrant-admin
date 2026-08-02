@@ -5,9 +5,9 @@ use utoipa_scalar::{Scalar, Servable};
 use crate::app::AppState;
 use crate::openapi::ApiDoc;
 
+pub mod auth;
 pub mod role;
 pub mod user;
-pub mod auth;
 
 pub fn app(state: AppState) -> axum::Router {
     // Scalar 文档 UI，内联嵌入 OpenAPI spec，访问 /docs 即可查看
