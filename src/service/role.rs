@@ -1,6 +1,7 @@
 use sea_orm::{
     ActiveValue::Set,
     ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter, QuerySelect, SqlErr,
+    TransactionError, TransactionTrait,
     sea_query::{
         Expr,
         value::prelude::{chrono, rust_decimal::prelude::Zero},
@@ -8,7 +9,7 @@ use sea_orm::{
 };
 
 use crate::{
-    entity::role,
+    entity::{role, user_role},
     error::{AppError, AppResult},
     view::role::{RoleBatchDeleteParam, RoleUpdateParam},
 };
@@ -111,12 +112,23 @@ pub async fn update(db: &DatabaseConnection, id: u64, param: RoleUpdateParam) ->
 /// 删除
 ///
 pub async fn delete(db: &DatabaseConnection, id: u64) -> AppResult<()> {
-    // 通过 rows_affected 判断记录是否存在，避免多一次查询
-    let res = role::Entity::delete_by_id(id).exec(db).await?;
-    if res.rows_affected == 0 {
-        return Err(AppError::NotFound);
-    }
-    Ok(())
+    // 事务：先清理 user_role 关联，再删除角色本身，避免留下指向已删除角色的孤儿关联
+    db.transaction::<_, (), AppError>(|txn| {
+        Box::pin(async move {
+            user_role::Entity::delete_many()
+                .filter(user_role::Column::RoleId.eq(id))
+                .exec(txn)
+                .await?;
+            // 通过 rows_affected 判断记录是否存在，避免多一次查询
+            let res = role::Entity::delete_by_id(id).exec(txn).await?;
+            if res.rows_affected == 0 {
+                return Err(AppError::NotFound);
+            }
+            Ok(())
+        })
+    })
+    .await
+    .map_err(map_txn_err)
 }
 
 ///
@@ -126,10 +138,29 @@ pub async fn batch_delete(db: &DatabaseConnection, param: RoleBatchDeleteParam) 
     if param.ids.is_empty() {
         return Err(AppError::BadRequest("ids 不能为空".into()));
     }
-    // 一次 DELETE ... WHERE id IN (...)，不存在的 id 自动忽略，返回实际删除条数
-    let res = role::Entity::delete_many()
-        .filter(role::Column::Id.is_in(param.ids))
-        .exec(db)
-        .await?;
-    Ok(res.rows_affected)
+    // 事务：先批量清理 user_role 关联，再删除角色，保证关联与主体同生共死
+    db.transaction::<_, u64, AppError>(|txn| {
+        Box::pin(async move {
+            user_role::Entity::delete_many()
+                .filter(user_role::Column::RoleId.is_in(param.ids.clone()))
+                .exec(txn)
+                .await?;
+            // 一次 DELETE ... WHERE id IN (...)，不存在的 id 自动忽略，返回实际删除条数
+            let res = role::Entity::delete_many()
+                .filter(role::Column::Id.is_in(param.ids))
+                .exec(txn)
+                .await?;
+            Ok(res.rows_affected)
+        })
+    })
+    .await
+    .map_err(map_txn_err)
+}
+
+/// 将事务错误映射回 AppError：连接级错误按数据库错误处理，事务内业务错误原样返回
+fn map_txn_err(e: TransactionError<AppError>) -> AppError {
+    match e {
+        TransactionError::Connection(db_err) => db_err.into(),
+        TransactionError::Transaction(app_err) => app_err,
+    }
 }
