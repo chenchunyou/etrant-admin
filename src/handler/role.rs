@@ -4,7 +4,10 @@ use crate::{
     result::{ApiErrorResponse, ApiResponse, Empty},
     view::{
         common::{DeletedResult, PageQuery, PageResult},
-        role::{RoleBatchDeleteParam, RoleCreateParam, RoleDetail, RoleListItem, RoleUpdateParam},
+        role::{
+            RoleBatchDeleteParam, RoleCreateParam, RoleDetail, RoleListItem, RoleMenusParam,
+            RoleUpdateParam,
+        },
     },
 };
 use axum::{
@@ -137,4 +140,29 @@ pub async fn batch_delete(
 ) -> AppResult<Json<ApiResponse<DeletedResult>>> {
     let deleted = crate::service::role::batch_delete(&state.db, param).await?;
     Ok(Json(ApiResponse::ok(DeletedResult { deleted })))
+}
+
+///
+/// 给角色分配菜单（覆盖式）
+///
+#[utoipa::path(
+    put,
+    path = "/role/{id}/menus",
+    params(("id" = u64, Path, description = "角色 id")),
+    request_body = RoleMenusParam,
+    responses(
+        (status = 200, body = ApiResponse<Empty>, description = "分配成功"),
+        (status = 400, body = ApiErrorResponse, description = "部分菜单不存在"),
+        (status = 404, body = ApiErrorResponse, description = "角色不存在"),
+        (status = 403, body = ApiErrorResponse, description = "缺少 role:assign-menus 权限"),
+    ),
+    tag = "role"
+)]
+pub async fn assign_menus(
+    State(state): State<AppState>,
+    Path(id): Path<u64>,
+    Json(param): Json<RoleMenusParam>,
+) -> AppResult<Json<ApiResponse<Empty>>> {
+    crate::service::role::assign_menus(&state.db, id, param).await?;
+    Ok(Json(ApiResponse::ok(Empty {})))
 }

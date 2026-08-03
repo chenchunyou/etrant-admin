@@ -47,10 +47,12 @@ pub struct RoleDetail {
     created_at: chrono::DateTime<FixedOffset>,
     /// 更新时间
     updated_at: chrono::DateTime<FixedOffset>,
+    /// 角色拥有的菜单 id 列表
+    pub menu_ids: Vec<u64>,
 }
 
-impl From<crate::entity::role::Model> for RoleDetail {
-    fn from(model: crate::entity::role::Model) -> Self {
+impl From<crate::entity::role::ModelEx> for RoleDetail {
+    fn from(model: crate::entity::role::ModelEx) -> Self {
         RoleDetail {
             id: model.id,
             name: model.name,
@@ -58,6 +60,7 @@ impl From<crate::entity::role::Model> for RoleDetail {
             description: model.description,
             created_at: model.created_at,
             updated_at: model.updated_at,
+            menu_ids: model.menus.into_iter().map(|m| m.id).collect(),
         }
     }
 }
@@ -101,4 +104,11 @@ pub struct RoleUpdateParam {
 pub struct RoleBatchDeleteParam {
     /// 待删除的角色 id 列表，不可为空
     pub ids: Vec<u64>,
+}
+
+// 角色分配菜单参数
+#[derive(Deserialize, ToSchema)]
+pub struct RoleMenusParam {
+    /// 菜单 id 列表，覆盖式：替换原有菜单，空列表表示清空
+    pub menu_ids: Vec<u64>,
 }

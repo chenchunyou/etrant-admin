@@ -1,11 +1,16 @@
 use utoipa::OpenApi;
 
-use crate::handler::{auth, role, user};
+use crate::handler::{auth, menu, role, user};
 use crate::result::{ApiErrorResponse, Empty};
 use crate::view::auth::{LoginParam, LoginResult, LoginUser, RefreshParam, RefreshResult};
 use crate::view::common::DeletedResult;
+use crate::view::menu::{
+    MenuCreateParam, MenuDetail, MenuListItem, MenuTreeNode, MenuType, MenuUpdateParam,
+    UserMenuResult,
+};
 use crate::view::role::{
-    RoleBatchDeleteParam, RoleCreateParam, RoleDetail, RoleListItem, RoleUpdateParam,
+    RoleBatchDeleteParam, RoleCreateParam, RoleDetail, RoleListItem, RoleMenusParam,
+    RoleUpdateParam,
 };
 use crate::view::user::{
     UserBatchDeleteParam, UserCreateParam, UserDetail, UserListItem, UserUpdateParam,
@@ -34,6 +39,14 @@ use crate::view::user::{
         role::update,
         role::delete,
         role::batch_delete,
+        role::assign_menus,
+        menu::list,
+        menu::tree,
+        menu::current_user_menus,
+        menu::create,
+        menu::detail,
+        menu::update,
+        menu::delete,
     ),
     components(schemas(
         LoginParam,
@@ -51,6 +64,14 @@ use crate::view::user::{
         RoleCreateParam,
         RoleUpdateParam,
         RoleBatchDeleteParam,
+        RoleMenusParam,
+        MenuListItem,
+        MenuDetail,
+        MenuTreeNode,
+        UserMenuResult,
+        MenuCreateParam,
+        MenuUpdateParam,
+        MenuType,
         DeletedResult,
         Empty,
         ApiErrorResponse,
@@ -59,6 +80,7 @@ use crate::view::user::{
         (name = "auth", description = "认证"),
         (name = "user", description = "用户管理"),
         (name = "role", description = "角色管理"),
+        (name = "menu", description = "菜单管理"),
     )
 )]
 pub struct ApiDoc;

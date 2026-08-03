@@ -1,5 +1,7 @@
 pub mod middleware;
 
+use std::collections::HashSet;
+
 use axum::{
     extract::FromRequestParts,
     http::{StatusCode, request::Parts},
@@ -80,5 +82,17 @@ impl<S: Send + Sync> FromRequestParts<S> for AuthUser {
             .get::<AuthUser>()
             .copied()
             .ok_or(StatusCode::UNAUTHORIZED)
+    }
+}
+
+/// 当前登录用户持有的权限码集合，由 auth_middleware 注入 request extension，
+/// 供路由层 require layer 校验（不携带任何权限信息之外的语义）
+#[derive(Debug, Clone, Default)]
+pub struct Permissions(pub HashSet<String>);
+
+impl Permissions {
+    /// 是否持有指定权限码
+    pub fn contains(&self, code: &str) -> bool {
+        self.0.contains(code)
     }
 }

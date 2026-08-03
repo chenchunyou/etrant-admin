@@ -21,6 +21,9 @@ pub struct Model {
     pub created_at: chrono::DateTime<FixedOffset>,
     // 更新时间
     pub updated_at: chrono::DateTime<FixedOffset>,
+    // 角色拥有的菜单（多对多，经 role_menu 关联表）
+    #[sea_orm(has_many, via = "role_menu")]
+    pub menus: HasMany<super::menu::Entity>,
 }
 
 impl ActiveModelBehavior for ActiveModel {}

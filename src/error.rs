@@ -13,6 +13,9 @@ pub enum AppError {
     #[error("未授权")]
     Unauthorized,
 
+    #[error("禁止访问: {0}")]
+    Forbidden(String),
+
     #[error("资源不存在")]
     NotFound,
 
@@ -44,6 +47,7 @@ impl IntoResponse for AppError {
         let (status, code, msg) = match &self {
             AppError::Biz(c, m) => (StatusCode::OK, *c, m.clone()),
             AppError::Unauthorized => (StatusCode::UNAUTHORIZED, 401, self.to_string()),
+            AppError::Forbidden(m) => (StatusCode::FORBIDDEN, 403, m.clone()),
             AppError::NotFound => (StatusCode::NOT_FOUND, 404, self.to_string()),
             AppError::BadRequest(m) => (StatusCode::BAD_REQUEST, 400, m.clone()),
             AppError::Conflict(m) => (StatusCode::CONFLICT, 409, m.clone()),
