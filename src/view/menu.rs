@@ -63,10 +63,10 @@ pub struct MenuListItem {
     name: String,
     /// 节点类型
     menu_type: MenuType,
-    /// 权限标识 / 路由 code
-    code: Option<String>,
-    /// 前端路由路径
+    /// 路径（Directory/Menu 为前端路由，Button 为后端接口模板）
     path: Option<String>,
+    /// 后端接口 HTTP 方法（仅 Button）
+    method: Option<String>,
     /// 图标
     icon: Option<String>,
     /// 排序值，升序
@@ -88,8 +88,8 @@ impl From<crate::entity::menu::Model> for MenuListItem {
             parent_id: m.parent_id,
             name: m.name,
             menu_type: m.menu_type.as_str().into(),
-            code: m.code,
             path: m.path,
+            method: m.method,
             icon: m.icon,
             sort_order: m.sort_order,
             visible: m.visible,
@@ -111,10 +111,10 @@ pub struct MenuDetail {
     name: String,
     /// 节点类型
     menu_type: MenuType,
-    /// 权限标识 / 路由 code
-    code: Option<String>,
-    /// 前端路由路径
+    /// 路径（Directory/Menu 为前端路由，Button 为后端接口模板）
     path: Option<String>,
+    /// 后端接口 HTTP 方法（仅 Button）
+    method: Option<String>,
     /// 图标
     icon: Option<String>,
     /// 排序值，升序
@@ -136,8 +136,8 @@ impl From<crate::entity::menu::Model> for MenuDetail {
             parent_id: m.parent_id,
             name: m.name,
             menu_type: m.menu_type.as_str().into(),
-            code: m.code,
             path: m.path,
+            method: m.method,
             icon: m.icon,
             sort_order: m.sort_order,
             visible: m.visible,
@@ -159,10 +159,10 @@ pub struct MenuTreeNode {
     pub name: String,
     /// 节点类型
     pub menu_type: MenuType,
-    /// 权限标识 / 路由 code
-    pub code: Option<String>,
-    /// 前端路由路径
+    /// 路径（Directory/Menu 为前端路由，Button 为后端接口模板）
     pub path: Option<String>,
+    /// 后端接口 HTTP 方法（仅 Button）
+    pub method: Option<String>,
     /// 图标
     pub icon: Option<String>,
     /// 排序值，升序
@@ -181,8 +181,8 @@ impl From<&crate::entity::menu::Model> for MenuTreeNode {
             parent_id: m.parent_id,
             name: m.name.clone(),
             menu_type: m.menu_type.as_str().into(),
-            code: m.code.clone(),
             path: m.path.clone(),
+            method: m.method.clone(),
             icon: m.icon.clone(),
             sort_order: m.sort_order,
             visible: m.visible,
@@ -191,13 +191,11 @@ impl From<&crate::entity::menu::Model> for MenuTreeNode {
     }
 }
 
-// 当前用户的菜单与权限
+// 当前用户的菜单
 #[derive(Serialize, ToSchema)]
 pub struct UserMenuResult {
-    /// 可见菜单树（目录 + 菜单，按钮不进侧边栏）
+    /// 可见菜单树（目录 + 菜单，按钮不进侧边栏；前端按树中 button 节点控制显隐）
     pub menus: Vec<MenuTreeNode>,
-    /// 当前用户拥有的权限码列表（去重）
-    pub permissions: Vec<String>,
 }
 
 // 创建菜单参数
@@ -209,10 +207,10 @@ pub struct MenuCreateParam {
     pub name: String,
     /// 节点类型
     pub menu_type: MenuType,
-    /// 权限标识 / 路由 code
-    pub code: Option<String>,
-    /// 前端路由路径
+    /// 路径（Directory/Menu 为前端路由，Button 为后端接口模板）
     pub path: Option<String>,
+    /// 后端接口 HTTP 方法（仅 Button）
+    pub method: Option<String>,
     /// 图标
     pub icon: Option<String>,
     /// 排序值，升序
@@ -232,10 +230,10 @@ pub struct MenuUpdateParam {
     pub name: String,
     /// 节点类型
     pub menu_type: MenuType,
-    /// 权限标识 / 路由 code
-    pub code: Option<String>,
-    /// 前端路由路径
+    /// 路径（Directory/Menu 为前端路由，Button 为后端接口模板）
     pub path: Option<String>,
+    /// 后端接口 HTTP 方法（仅 Button）
+    pub method: Option<String>,
     /// 图标
     pub icon: Option<String>,
     /// 排序值，升序

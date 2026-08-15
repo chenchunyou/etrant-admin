@@ -67,6 +67,25 @@ impl Config {
     }
 }
 
+impl AuthConfig {
+    /// 派生 JWT 配置。
+    ///
+    /// access 与 refresh 使用独立密钥：优先读 `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET`，
+    /// 未单独配置时由 `JWT_SECRET` 派生（后缀区分），保持单密钥的配置习惯。
+    pub fn jwt_config(&self) -> crate::auth::JwtConfig {
+        crate::auth::JwtConfig {
+            access_secret: env_or("JWT_ACCESS_SECRET", &format!("{}:access", self.jwt_secret)),
+            refresh_secret: env_or(
+                "JWT_REFRESH_SECRET",
+                &format!("{}:refresh", self.jwt_secret),
+            ),
+            access_ttl: Duration::from_secs(self.access_expire_secs as u64),
+            refresh_ttl: Duration::from_secs(self.refresh_expire_secs as u64),
+            issuer: "uqubang-admin".to_string(),
+        }
+    }
+}
+
 /// 读取字符串环境变量，缺失时回退到默认值
 fn env_or(key: &str, default: &str) -> String {
     std::env::var(key).unwrap_or_else(|_| default.to_string())

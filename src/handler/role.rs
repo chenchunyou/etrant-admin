@@ -154,7 +154,7 @@ pub async fn batch_delete(
         (status = 200, body = ApiResponse<Empty>, description = "分配成功"),
         (status = 400, body = ApiErrorResponse, description = "部分菜单不存在"),
         (status = 404, body = ApiErrorResponse, description = "角色不存在"),
-        (status = 403, body = ApiErrorResponse, description = "缺少 role:assign-menus 权限"),
+        (status = 403, body = ApiErrorResponse, description = "未授权访问该接口"),
     ),
     tag = "role"
 )]

@@ -6,6 +6,7 @@ use crate::config::Config;
 
 pub mod app;
 pub mod auth;
+pub mod authz;
 pub mod config;
 pub mod error;
 pub mod openapi;
@@ -47,8 +48,12 @@ async fn main() -> Result<()> {
         .sync(&db)
         .await?;
 
+    // JWT 服务（授权由 authz 直查业务表完成，无需额外状态）
+    let jwt = crate::auth::JwtService::new(&config.auth.jwt_config());
+
     let state = AppState {
         db,
+        jwt,
         auth: config.auth.clone(),
     };
 

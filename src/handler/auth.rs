@@ -23,7 +23,9 @@ pub async fn login(
     State(state): State<AppState>,
     Json(param): Json<LoginParam>,
 ) -> AppResult<Json<ApiResponse<LoginResult>>> {
-    let result = crate::service::auth::login(&state.db, &state.auth, param).await?;
+    let result =
+        crate::service::auth::login(&state.db, &state.jwt, state.auth.access_expire_secs, param)
+            .await?;
     Ok(Json(ApiResponse::ok(result)))
 }
 
@@ -44,6 +46,8 @@ pub async fn refresh(
     State(state): State<AppState>,
     Json(param): Json<RefreshParam>,
 ) -> AppResult<Json<ApiResponse<RefreshResult>>> {
-    let result = crate::service::auth::refresh(&state.db, &state.auth, param).await?;
+    let result =
+        crate::service::auth::refresh(&state.db, &state.jwt, state.auth.access_expire_secs, param)
+            .await?;
     Ok(Json(ApiResponse::ok(result)))
 }

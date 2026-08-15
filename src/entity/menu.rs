@@ -16,17 +16,17 @@ pub struct Model {
     pub name: String,
     // 节点类型，存 "directory" / "menu" / "button"（见 view::menu::MenuType）
     pub menu_type: String,
-    // 权限标识 / 路由 code；Button 类型即权限码（如 user:create）
-    pub code: Option<String>,
-    // 前端路由路径（Directory/Menu）
+    // 路径：Directory/Menu 存前端路由路径；Button 存后端接口路由模板（与 axum MatchedPath 一致，如 /user/{id}）
     pub path: Option<String>,
+    // 后端接口 HTTP 方法（仅 Button，如 DELETE）；与 path 一起构成权限点
+    pub method: Option<String>,
     // 图标
     pub icon: Option<String>,
     // 排序值，升序
     pub sort_order: i32,
     // 是否在侧边栏显示
     pub visible: bool,
-    // 是否启用（禁用的菜单及其 code 不生效）
+    // 是否启用（禁用的菜单及其权限点不生效）
     pub status: bool,
     // 创建时间
     pub created_at: chrono::DateTime<FixedOffset>,

@@ -1,66 +1,49 @@
 use axum::{
-    extract::{Request, State},
+    extract::{MatchedPath, Request, State},
+    http::header::AUTHORIZATION,
     middleware::Next,
     response::Response,
 };
 
 use crate::app::AppState;
-use crate::auth::{AuthUser, TOKEN_TYPE_ACCESS, decode_token};
 use crate::error::AppError;
 
-/// JWT 鉴权中间件：校验 Authorization: Bearer <access_token>，
-/// 通过后将 AuthUser 与 Permissions 注入 request extension，供 handler 与 require layer 使用。
-pub async fn auth_middleware(
+/// 认证 + 鉴权中间件：
+/// 1. 校验 `Authorization: Bearer <access_token>`（JWT 由 [`crate::auth::JwtService`] 处理）；
+/// 2. 以（路由模板, HTTP 方法）为权限点直查业务表校验（见 [`crate::authz`]）；
+/// 3. 通过后注入 [`crate::auth::AuthUser`] 供 handler 提取。
+///
+/// 路由模板优先取 `MatchedPath`（如 `/user/{id}`），使路径参数接口只需一条权限记录；
+/// 取不到时退回原始请求路径。
+pub async fn auth_guard(
     State(state): State<AppState>,
     mut request: Request,
     next: Next,
 ) -> Result<Response, AppError> {
-    // 解析 Authorization 头
+    // 认证：解析并校验 access token
     let token = request
         .headers()
-        .get(axum::http::header::AUTHORIZATION)
+        .get(AUTHORIZATION)
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.strip_prefix("Bearer "))
         .map(str::trim)
         .ok_or(AppError::Unauthorized)?;
+    let claims = state.jwt.decode(token)?;
+    let user_id: u64 = claims.sub.parse().map_err(|_| AppError::Unauthorized)?;
 
-    // 校验 access token
-    let claims = decode_token(token, &state.auth.jwt_secret, TOKEN_TYPE_ACCESS)?;
-    // 加载当前用户权限码（fail-closed：查库失败直接报错，不空放）
-    let perms = crate::service::menu::load_user_permissions(&state.db, claims.sub).await?;
-    // 注入当前用户与权限，供下游 AuthUser 提取器与 require layer 使用
-    request.extensions_mut().insert(AuthUser(claims.sub));
-    request.extensions_mut().insert(perms);
+    // 鉴权：(路由模板, HTTP 方法) 必须是用户的权限点或基线路由
+    let path = request
+        .extensions()
+        .get::<MatchedPath>()
+        .map(|p| p.as_str().to_string())
+        .unwrap_or_else(|| request.uri().path().to_string());
+    let method = request.method().as_str();
+    if !crate::authz::authorize(&state.db, user_id, &path, method).await? {
+        return Err(AppError::Forbidden("禁止访问".into()));
+    }
 
+    request
+        .extensions_mut()
+        .insert(crate::auth::AuthUser { id: user_id });
     Ok(next.run(request).await)
 }
-
-/// 声明式权限校验 layer：在路由上 `.layer(require!("menu:list"))` 即要求当前用户持有该权限码。
-/// 从 request extension 取 auth_middleware 注入的 Permissions，未持有则 403；未登录则 401。
-///
-/// 用宏而非函数：`from_fn` 返回的 `FromFnLayer`（闭包类型不可名）必须在此处展开，
-/// 才能满足 `MethodRouter::layer` 对其 `Service` 的 trait bound。
-macro_rules! require {
-    ($code:literal) => {
-        axum::middleware::from_fn::<_, (axum::extract::Request,)>(
-            move |request: axum::extract::Request, next: axum::middleware::Next| async move {
-                let Some(perms) = request
-                    .extensions()
-                    .get::<$crate::auth::Permissions>()
-                    .cloned()
-                else {
-                    return axum::response::IntoResponse::into_response(
-                        $crate::error::AppError::Unauthorized,
-                    );
-                };
-                if !perms.contains($code) {
-                    return axum::response::IntoResponse::into_response(
-                        $crate::error::AppError::Forbidden(format!("缺少权限: {}", $code)),
-                    );
-                }
-                next.run(request).await
-            },
-        )
-    };
-}
-pub(crate) use require;

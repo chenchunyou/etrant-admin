@@ -1,5 +1,3 @@
-use std::collections::HashSet;
-
 use sea_orm::{
     ActiveValue::Set,
     ColumnTrait, DatabaseConnection, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder,
@@ -8,7 +6,6 @@ use sea_orm::{
 };
 
 use crate::{
-    auth::Permissions,
     entity::{menu, role_menu, user_role},
     error::{AppError, AppResult},
     view::{
@@ -20,7 +17,7 @@ use crate::{
     },
 };
 
-/// 登录用户拥有的、status 启用的菜单（去重）。中间件聚合权限与 /menu/me 共用
+/// 登录用户拥有的、status 启用的菜单（去重）。/menu/me 与 authz 同步共用
 pub async fn user_menus(db: &DatabaseConnection, user_id: u64) -> AppResult<Vec<menu::Model>> {
     // 1) 用户的角色 id
     let role_ids: Vec<u64> = user_role::Entity::find()
@@ -52,19 +49,6 @@ pub async fn user_menus(db: &DatabaseConnection, user_id: u64) -> AppResult<Vec<
         .all(db)
         .await?;
     Ok(menus)
-}
-
-/// 登录用户的权限码集合（鉴权中间件用）
-pub async fn load_user_permissions(
-    db: &DatabaseConnection,
-    user_id: u64,
-) -> AppResult<Permissions> {
-    let codes = user_menus(db, user_id)
-        .await?
-        .into_iter()
-        .filter_map(|m| m.code)
-        .collect::<HashSet<_>>();
-    Ok(Permissions(codes))
 }
 
 ///
@@ -102,11 +86,11 @@ pub async fn tree(db: &DatabaseConnection) -> AppResult<Vec<MenuTreeNode>> {
 }
 
 ///
-/// 当前登录用户的菜单与权限（/menu/me）
+/// 当前登录用户的菜单（/menu/me）
 ///
 pub async fn current_user(db: &DatabaseConnection, user_id: u64) -> AppResult<UserMenuResult> {
     let menus = user_menus(db, user_id).await?;
-    // 可见菜单树：排除 Button（按钮不进侧边栏）
+    // 可见菜单树：排除 Button（按钮不进侧边栏，前端按钮显隐依据树中 button 节点）
     let nodes: Vec<MenuTreeNode> = menus
         .iter()
         .filter(|m| {
@@ -116,17 +100,7 @@ pub async fn current_user(db: &DatabaseConnection, user_id: u64) -> AppResult<Us
         .map(MenuTreeNode::from)
         .collect();
     let tree = build_tree(nodes);
-    // 权限码：所有带 code 的节点（Button 必有，Directory/Menu 可选）
-    let permissions = menus
-        .into_iter()
-        .filter_map(|m| m.code)
-        .collect::<HashSet<_>>()
-        .into_iter()
-        .collect();
-    Ok(UserMenuResult {
-        menus: tree,
-        permissions,
-    })
+    Ok(UserMenuResult { menus: tree })
 }
 
 ///
@@ -144,8 +118,8 @@ pub async fn create(db: &DatabaseConnection, param: MenuCreateParam) -> AppResul
         parent_id: Set(param.parent_id),
         name: Set(param.name),
         menu_type: Set(param.menu_type.to_string()),
-        code: Set(param.code),
         path: Set(param.path),
+        method: Set(param.method),
         icon: Set(param.icon),
         sort_order: Set(param.sort_order),
         visible: Set(param.visible),
@@ -194,8 +168,8 @@ pub async fn update(db: &DatabaseConnection, id: u64, param: MenuUpdateParam) ->
             menu::Column::MenuType,
             Expr::value(param.menu_type.to_string()),
         )
-        .col_expr(menu::Column::Code, Expr::value(param.code))
         .col_expr(menu::Column::Path, Expr::value(param.path))
+        .col_expr(menu::Column::Method, Expr::value(param.method))
         .col_expr(menu::Column::Icon, Expr::value(param.icon))
         .col_expr(menu::Column::SortOrder, Expr::value(param.sort_order))
         .col_expr(menu::Column::Visible, Expr::value(param.visible))

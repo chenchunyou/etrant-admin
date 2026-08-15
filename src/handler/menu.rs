@@ -1,6 +1,5 @@
 use crate::{
     app::AppState,
-    auth::AuthUser,
     error::AppResult,
     result::{ApiErrorResponse, ApiResponse, Empty},
     view::{
@@ -26,7 +25,7 @@ use axum::{
     responses(
         (status = 200, body = ApiResponse<PageResult<MenuListItem>>, description = "菜单分页列表"),
         (status = 401, body = ApiErrorResponse, description = "未登录"),
-        (status = 403, body = ApiErrorResponse, description = "缺少 menu:list 权限"),
+        (status = 403, body = ApiErrorResponse, description = "未授权访问该接口"),
     ),
     tag = "menu"
 )]
@@ -47,7 +46,7 @@ pub async fn list(
     responses(
         (status = 200, body = ApiResponse<Vec<MenuTreeNode>>, description = "全量菜单树"),
         (status = 401, body = ApiErrorResponse, description = "未登录"),
-        (status = 403, body = ApiErrorResponse, description = "缺少 menu:list 权限"),
+        (status = 403, body = ApiErrorResponse, description = "未授权访问该接口"),
     ),
     tag = "menu"
 )]
@@ -59,22 +58,22 @@ pub async fn tree(
 }
 
 ///
-/// 当前登录用户的菜单与权限
+/// 当前登录用户的菜单
 ///
 #[utoipa::path(
     get,
     path = "/menu/me",
     responses(
-        (status = 200, body = ApiResponse<UserMenuResult>, description = "当前用户可见菜单树与权限码列表"),
+        (status = 200, body = ApiResponse<UserMenuResult>, description = "当前用户可见菜单树（前端按树中 button 节点控制按钮显隐）"),
         (status = 401, body = ApiErrorResponse, description = "未登录"),
     ),
     tag = "menu"
 )]
 pub async fn current_user_menus(
     State(state): State<AppState>,
-    AuthUser(user_id): AuthUser,
+    user: crate::auth::AuthUser,
 ) -> AppResult<Json<ApiResponse<UserMenuResult>>> {
-    let result = crate::service::menu::current_user(&state.db, user_id).await?;
+    let result = crate::service::menu::current_user(&state.db, user.id).await?;
     Ok(Json(ApiResponse::ok(result)))
 }
 
@@ -88,7 +87,7 @@ pub async fn current_user_menus(
     responses(
         (status = 200, body = ApiResponse<Empty>, description = "创建成功"),
         (status = 400, body = ApiErrorResponse, description = "父菜单不存在"),
-        (status = 403, body = ApiErrorResponse, description = "缺少 menu:create 权限"),
+        (status = 403, body = ApiErrorResponse, description = "未授权访问该接口"),
     ),
     tag = "menu"
 )]
@@ -110,7 +109,7 @@ pub async fn create(
     responses(
         (status = 200, body = ApiResponse<MenuDetail>, description = "菜单详情"),
         (status = 404, body = ApiErrorResponse, description = "菜单不存在"),
-        (status = 403, body = ApiErrorResponse, description = "缺少 menu:list 权限"),
+        (status = 403, body = ApiErrorResponse, description = "未授权访问该接口"),
     ),
     tag = "menu"
 )]
@@ -134,7 +133,7 @@ pub async fn detail(
         (status = 200, body = ApiResponse<Empty>, description = "更新成功"),
         (status = 400, body = ApiErrorResponse, description = "父菜单不存在，或挂到自身/子节点下"),
         (status = 404, body = ApiErrorResponse, description = "菜单不存在"),
-        (status = 403, body = ApiErrorResponse, description = "缺少 menu:update 权限"),
+        (status = 403, body = ApiErrorResponse, description = "未授权访问该接口"),
     ),
     tag = "menu"
 )]
@@ -158,7 +157,7 @@ pub async fn update(
         (status = 200, body = ApiResponse<Empty>, description = "删除成功"),
         (status = 404, body = ApiErrorResponse, description = "菜单不存在"),
         (status = 409, body = ApiErrorResponse, description = "存在子菜单，请先删除子节点"),
-        (status = 403, body = ApiErrorResponse, description = "缺少 menu:delete 权限"),
+        (status = 403, body = ApiErrorResponse, description = "未授权访问该接口"),
     ),
     tag = "menu"
 )]
