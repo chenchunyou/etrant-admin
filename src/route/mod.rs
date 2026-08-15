@@ -15,7 +15,7 @@ pub fn app(state: AppState) -> axum::Router {
     // Scalar 文档 UI，内联嵌入 OpenAPI spec，访问 /docs 即可查看
     let docs: axum::Router<AppState> = Scalar::with_url("/docs", ApiDoc::openapi()).into();
 
-    // 受保护路由统一挂认证 + 鉴权中间件（casbin 按路由模板 + HTTP 方法校验）
+    // 受保护路由统一挂认证 + 鉴权中间件（按路由模板 + HTTP 方法直查业务表校验）
     let auth_layer = axum::middleware::from_fn_with_state(state.clone(), auth_guard);
     let protected = axum::Router::new()
         .nest("/user", crate::route::user::api())
