@@ -11,7 +11,7 @@ use crate::{
     view::{
         common::{PageQuery, PageResult},
         menu::{
-            MenuCreateParam, MenuDetail, MenuListItem, MenuTreeNode, MenuType, MenuUpdateParam,
+            MenuCreateParam, MenuDetail, MenuListItem, MenuTreeNode, MenuUpdateParam,
             UserMenuResult,
         },
     },
@@ -90,15 +90,8 @@ pub async fn tree(db: &DatabaseConnection) -> AppResult<Vec<MenuTreeNode>> {
 ///
 pub async fn current_user(db: &DatabaseConnection, user_id: u64) -> AppResult<UserMenuResult> {
     let menus = user_menus(db, user_id).await?;
-    // 可见菜单树：排除 Button（按钮不进侧边栏，前端按钮显隐依据树中 button 节点）
-    let nodes: Vec<MenuTreeNode> = menus
-        .iter()
-        .filter(|m| {
-            let mt: MenuType = m.menu_type.as_str().into();
-            !mt.is_button()
-        })
-        .map(MenuTreeNode::from)
-        .collect();
+    // 完整树（含 button）：侧边栏渲染跳过 button 节点，前端按钮显隐依据树中 button 节点
+    let nodes: Vec<MenuTreeNode> = menus.iter().map(MenuTreeNode::from).collect();
     let tree = build_tree(nodes);
     Ok(UserMenuResult { menus: tree })
 }
