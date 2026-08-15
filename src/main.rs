@@ -15,6 +15,7 @@ pub mod result;
 pub mod entity;
 pub mod handler;
 pub mod route;
+pub mod seed;
 pub mod service;
 pub mod view;
 
@@ -47,6 +48,9 @@ async fn main() -> Result<()> {
     db.get_schema_registry("uqubang-admin::entity::*")
         .sync(&db)
         .await?;
+
+    // 幂等 seed 基础数据（超级管理员角色、admin 用户、全量菜单权限点）
+    crate::seed::run(&db).await?;
 
     // JWT 服务（授权由 authz 直查业务表完成，无需额外状态）
     let jwt = crate::auth::JwtService::new(&config.auth.jwt_config());
