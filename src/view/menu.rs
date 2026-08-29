@@ -169,6 +169,8 @@ pub struct MenuTreeNode {
     pub sort_order: i32,
     /// 是否在侧边栏显示
     pub visible: bool,
+    /// 是否启用（/menu/me 返回的均为启用节点，恒为 true）
+    pub status: bool,
     /// 子节点
     #[schema(no_recursion)]
     pub children: Vec<MenuTreeNode>,
@@ -186,6 +188,7 @@ impl From<&crate::entity::menu::Model> for MenuTreeNode {
             icon: m.icon.clone(),
             sort_order: m.sort_order,
             visible: m.visible,
+            status: m.status,
             children: Vec::new(),
         }
     }
