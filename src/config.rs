@@ -81,7 +81,7 @@ impl AuthConfig {
             ),
             access_ttl: Duration::from_secs(self.access_expire_secs as u64),
             refresh_ttl: Duration::from_secs(self.refresh_expire_secs as u64),
-            issuer: "uqubang-admin".to_string(),
+            issuer: "etrant-admin".to_string(),
         }
     }
 }

@@ -20,9 +20,9 @@ use crate::view::user::{
 #[derive(OpenApi)]
 #[openapi(
     info(
-        title = "uqubang-admin 接口文档",
+        title = "etrant-admin 接口文档",
         version = "0.1.0",
-        description = "uqubang 后台管理服务接口"
+        description = "etrant 后台管理服务接口"
     ),
     paths(
         auth::login,

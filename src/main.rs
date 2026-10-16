@@ -45,7 +45,7 @@ async fn main() -> Result<()> {
     let db = Database::connect(opt).await?;
 
     // 将数据库架构与实体定义同步
-    db.get_schema_registry("uqubang-admin::entity::*")
+    db.get_schema_registry("etrant-admin::entity::*")
         .sync(&db)
         .await?;
 
