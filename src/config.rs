@@ -8,6 +8,7 @@ pub struct Config {
     pub server: ServerConfig,
     pub db: DbConfig,
     pub auth: AuthConfig,
+    pub log: LogConfig,
 }
 
 #[derive(Debug, Clone)]
@@ -25,6 +26,17 @@ pub struct DbConfig {
     pub acquire_timeout: Duration,
     pub idle_timeout: Duration,
     pub max_lifetime: Duration,
+}
+
+/// 日志配置
+#[derive(Debug, Clone)]
+pub struct LogConfig {
+    /// 应用日志级别（tracing）
+    pub level: tracing::Level,
+    /// 是否输出 sqlx 执行的 SQL
+    pub sqlx_logging: bool,
+    /// sqlx SQL 日志级别
+    pub sqlx_logging_level: log::LevelFilter,
 }
 
 /// JWT 认证配置
@@ -63,6 +75,11 @@ impl Config {
                 access_expire_secs: env_parse_or("JWT_ACCESS_EXPIRE_SECS", 1800),
                 refresh_expire_secs: env_parse_or("JWT_REFRESH_EXPIRE_SECS", 604800),
             },
+            log: LogConfig {
+                level: env_parse_level_or("LOG_LEVEL", tracing::Level::DEBUG),
+                sqlx_logging: env_parse_level_or("SQLX_LOGGING", true),
+                sqlx_logging_level: env_parse_level_or("SQLX_LOG_LEVEL", log::LevelFilter::Debug),
+            },
         })
     }
 }
@@ -96,5 +113,13 @@ fn env_parse_or<T: std::str::FromStr>(key: &str, default: T) -> T {
     std::env::var(key)
         .ok()
         .and_then(|v| v.parse().ok())
+        .unwrap_or(default)
+}
+
+/// 读取日志级别类环境变量（大小写不敏感），缺失或解析失败时回退到默认值
+fn env_parse_level_or<T: std::str::FromStr>(key: &str, default: T) -> T {
+    std::env::var(key)
+        .ok()
+        .and_then(|v| v.to_ascii_lowercase().parse().ok())
         .unwrap_or(default)
 }
