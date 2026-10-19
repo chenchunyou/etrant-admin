@@ -71,7 +71,7 @@ pub struct MenuListItem {
     icon: Option<String>,
     /// 排序值，升序
     sort_order: i32,
-    /// 是否在侧边栏显示
+    /// 是否在导航中显示
     visible: bool,
     /// 是否启用
     status: bool,
@@ -119,7 +119,7 @@ pub struct MenuDetail {
     icon: Option<String>,
     /// 排序值，升序
     sort_order: i32,
-    /// 是否在侧边栏显示
+    /// 是否在导航中显示
     visible: bool,
     /// 是否启用
     status: bool,
@@ -167,7 +167,7 @@ pub struct MenuTreeNode {
     pub icon: Option<String>,
     /// 排序值，升序
     pub sort_order: i32,
-    /// 是否在侧边栏显示
+    /// 是否在导航中显示
     pub visible: bool,
     /// 是否启用（/menu/me 返回的均为启用节点，恒为 true）
     pub status: bool,
@@ -197,7 +197,7 @@ impl From<&crate::entity::menu::Model> for MenuTreeNode {
 // 当前用户的菜单
 #[derive(Serialize, ToSchema)]
 pub struct UserMenuResult {
-    /// 可见菜单树（目录 + 菜单，按钮不进侧边栏；前端按树中 button 节点控制显隐）
+    /// 可见菜单树（目录 + 菜单，按钮不进导航；前端按树中 button 节点控制显隐）
     pub menus: Vec<MenuTreeNode>,
 }
 
@@ -218,7 +218,7 @@ pub struct MenuCreateParam {
     pub icon: Option<String>,
     /// 排序值，升序
     pub sort_order: i32,
-    /// 是否在侧边栏显示
+    /// 是否在导航中显示
     pub visible: bool,
     /// 是否启用
     pub status: bool,
@@ -241,7 +241,7 @@ pub struct MenuUpdateParam {
     pub icon: Option<String>,
     /// 排序值，升序
     pub sort_order: i32,
-    /// 是否在侧边栏显示
+    /// 是否在导航中显示
     pub visible: bool,
     /// 是否启用
     pub status: bool,

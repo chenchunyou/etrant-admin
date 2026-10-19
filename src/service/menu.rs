@@ -90,7 +90,7 @@ pub async fn tree(db: &DatabaseConnection) -> AppResult<Vec<MenuTreeNode>> {
 ///
 pub async fn current_user(db: &DatabaseConnection, user_id: u64) -> AppResult<UserMenuResult> {
     let menus = user_menus(db, user_id).await?;
-    // 完整树（含 button）：侧边栏渲染跳过 button 节点，前端按钮显隐依据树中 button 节点
+    // 完整树（含 button）：导航渲染跳过 button 节点，前端按钮显隐依据树中 button 节点
     let nodes: Vec<MenuTreeNode> = menus.iter().map(MenuTreeNode::from).collect();
     let tree = build_tree(nodes);
     Ok(UserMenuResult { menus: tree })

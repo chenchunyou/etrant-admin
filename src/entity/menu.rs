@@ -24,7 +24,7 @@ pub struct Model {
     pub icon: Option<String>,
     // 排序值，升序
     pub sort_order: i32,
-    // 是否在侧边栏显示
+    // 是否在导航中显示
     pub visible: bool,
     // 是否启用（禁用的菜单及其权限点不生效）
     pub status: bool,

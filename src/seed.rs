@@ -243,7 +243,7 @@ async fn insert_menu(
         method: Set(method.map(Into::into)),
         icon: Set(None),
         sort_order: Set(sort_order),
-        // button 不进侧边栏
+        // button 不进导航
         visible: Set(menu_type != "button"),
         status: Set(true),
         created_at: Set(now),
