@@ -7,6 +7,7 @@ use crate::auth::middleware::auth_guard;
 use crate::openapi::ApiDoc;
 
 pub mod auth;
+pub mod market;
 pub mod menu;
 pub mod role;
 pub mod user;
@@ -25,6 +26,7 @@ pub fn app(state: AppState) -> axum::Router {
 
     axum::Router::new()
         .nest("/auth", crate::route::auth::api()) // 公开：login / refresh
+        .merge(crate::route::market::api()) // 公开：标记价格 WebSocket
         .merge(protected)
         .merge(docs) // 公开：Scalar 文档
         .layer(TraceLayer::new_for_http())

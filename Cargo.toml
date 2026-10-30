@@ -6,7 +6,10 @@ edition = "2024"
 [dependencies]
 anyhow = "1.0.104"
 dotenvy = "0.15"
-axum = "0.8.9"
+futures-util = "0.3"
+nautilus-binance = "0.62"
+nautilus-network = "0.62"
+axum = { version = "0.8.9", features = ["ws"] }
 bcrypt = "0.19.2"
 jsonwebtoken = { version = "11", default-features = false, features = ["rust_crypto"] }
 serde = "1.0.229"

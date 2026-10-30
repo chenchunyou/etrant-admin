@@ -9,6 +9,14 @@ pub struct Config {
     pub db: DbConfig,
     pub auth: AuthConfig,
     pub log: LogConfig,
+    pub market: MarketConfig,
+}
+
+/// 币安合约行情
+#[derive(Debug, Clone)]
+pub struct MarketConfig {
+    /// 访问币安 WebSocket 的代理，例如 `http://127.0.0.1:7890`
+    pub proxy_url: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -79,6 +87,11 @@ impl Config {
                 level: env_parse_level_or("LOG_LEVEL", tracing::Level::DEBUG),
                 sqlx_logging: env_parse_level_or("SQLX_LOGGING", true),
                 sqlx_logging_level: env_parse_level_or("SQLX_LOG_LEVEL", log::LevelFilter::Debug),
+            },
+            market: MarketConfig {
+                proxy_url: std::env::var("BINANCE_PROXY_URL")
+                    .ok()
+                    .filter(|value| !value.is_empty()),
             },
         })
     }

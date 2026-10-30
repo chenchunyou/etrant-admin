@@ -14,6 +14,7 @@ pub mod result;
 
 pub mod entity;
 pub mod handler;
+pub mod market;
 pub mod route;
 pub mod seed;
 pub mod service;
@@ -56,10 +57,14 @@ async fn main() -> Result<()> {
     // JWT 服务（授权由 authz 直查业务表完成，无需额外状态）
     let jwt = crate::auth::JwtService::new(&config.auth.jwt_config());
 
+    let market = crate::market::MarketHub::new();
+    market.spawn_feed(config.market.proxy_url.clone());
+
     let state = AppState {
         db,
         jwt,
         auth: config.auth.clone(),
+        market,
     };
 
     let app = route::app(state);
