@@ -59,12 +59,14 @@ async fn main() -> Result<()> {
 
     let market = crate::market::MarketHub::new();
     market.spawn_feed(config.market.proxy_url.clone());
+    let kline = crate::market::KlineHub::start(config.market.proxy_url.clone())?;
 
     let state = AppState {
         db,
         jwt,
         auth: config.auth.clone(),
         market,
+        kline,
     };
 
     let app = route::app(state);

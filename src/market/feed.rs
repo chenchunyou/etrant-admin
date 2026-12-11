@@ -9,13 +9,7 @@ use nautilus_binance::futures::websocket::streams::messages::BinanceFuturesWsStr
 use nautilus_network::websocket::TransportBackend;
 
 use super::hub::MarketHub;
-
-/// 市值前 20 里、币安有 U 本位永续的合约。稳定币没有可看的标记价格，已跳过。
-const SYMBOLS: [&str; 20] = [
-    "BTCUSDT", "ETHUSDT", "BNBUSDT", "XRPUSDT", "SOLUSDT", "TRXUSDT", "HYPEUSDT", "ZECUSDT",
-    "DOGEUSDT", "XMRUSDT", "LINKUSDT", "ADAUSDT", "XLMUSDT", "BCHUSDT", "NEARUSDT", "LTCUSDT",
-    "UNIUSDT", "CCUSDT", "AVAXUSDT", "SUIUSDT",
-];
+use super::symbol::{SYMBOLS, canonical_symbol};
 
 #[derive(Default)]
 struct Quote {
@@ -60,7 +54,7 @@ async fn session(hub: &MarketHub, proxy_url: Option<&str>) -> anyhow::Result<()>
     hub.publish(r#"{"type":"status","connected":true}"#);
     tracing::info!(
         count = SYMBOLS.len(),
-        "已订阅市值前 20 的 U 本位永续标记价格与 24 小时涨跌幅"
+        "已订阅 U 本位永续标记价格与 24 小时涨跌幅"
     );
 
     let mut quotes: HashMap<&str, Quote> = HashMap::new();
@@ -116,7 +110,7 @@ async fn subscribe(client: &BinanceFuturesWebSocketClient) -> anyhow::Result<()>
 }
 
 fn tracked_symbol(symbol: &str) -> Option<&'static str> {
-    SYMBOLS.into_iter().find(|item| *item == symbol)
+    canonical_symbol(symbol)
 }
 
 fn publish_quote(hub: &MarketHub, symbol: &str, quote: &Quote) {
